@@ -12,6 +12,11 @@ module.exports = {
         COLLECTION_TITLE_MAX: 100,
         COLLECTION_DESCRIPTION_MAX: 500
     },
+    // Issue #4: teto de desafios por coleção. Quem já tem o limite recusa o próximo
+    // desafio novo; repetir um desafio que já está na coleção não é erro.
+    COLLECTION: {
+        MAX_CHALLENGES: 50
+    },
     // Aula 13: busca global (GET /api/search). MIN_LENGTH evita consultar o banco
     // com 1 letra (devolveria quase tudo); MAX_LENGTH corta textos enormes antes do
     // LIKE; LIMIT é o teto de cada lista (desafios e pessoas).
