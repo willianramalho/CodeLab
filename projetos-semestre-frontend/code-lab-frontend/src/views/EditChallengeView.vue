@@ -5,12 +5,9 @@ import { getChallengeForEdit, updateChallenge } from '../services/challengeServi
 import FormCard from '../components/base/FormCard.vue'
 import BaseInput from '../components/base/BaseInput.vue'
 import BaseButton from '../components/base/BaseButton.vue'
+import { CHALLENGE_EXTENSIONS, LIMITS } from '../config/constants'
 
-// Mesmas regras de config/constants.js no back-end (cópia otimista).
-const TITLE_MAX = 100
-const DESCRIPTION_MAX = 500
-const CHALLENGE_MAX_SIZE = 2 * 1024 * 1024
-const CHALLENGE_EXTENSIONS = ['.js', '.ts', '.py', '.java', '.c', '.cpp', '.cs', '.go', '.rb', '.php', '.txt']
+// Aula 12: mesmas regras da API, agora de config/constants.js (LIMITS).
 
 const route = useRoute()
 
@@ -60,8 +57,8 @@ async function handleFileChange(event) {
     event.target.value = ''
     return
   }
-  if (file.size > CHALLENGE_MAX_SIZE) {
-    errors.sourceCode = 'O arquivo deve ter no máximo 2MB.'
+  if (file.size > LIMITS.CHALLENGE_MAX_SIZE) {
+    errors.sourceCode = `O arquivo deve ter no máximo ${LIMITS.CHALLENGE_MAX_SIZE_MB}MB.`
     event.target.value = ''
     return
   }
@@ -84,11 +81,11 @@ function validate() {
   const title = form.title.trim()
   if (!title) {
     errors.title = 'O título é obrigatório.'
-  } else if (title.length > TITLE_MAX) {
-    errors.title = `O título deve ter no máximo ${TITLE_MAX} caracteres.`
+  } else if (title.length > LIMITS.TITLE_MAX) {
+    errors.title = `O título deve ter no máximo ${LIMITS.TITLE_MAX} caracteres.`
   }
-  if (form.description.trim().length > DESCRIPTION_MAX) {
-    errors.description = `A descrição deve ter no máximo ${DESCRIPTION_MAX} caracteres.`
+  if (form.description.trim().length > LIMITS.DESCRIPTION_MAX) {
+    errors.description = `A descrição deve ter no máximo ${LIMITS.DESCRIPTION_MAX} caracteres.`
   }
 
   return !errors.title && !errors.description && !errors.sourceCode

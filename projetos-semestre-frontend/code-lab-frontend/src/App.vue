@@ -8,6 +8,8 @@
       </main>
     </div>
     <TheFooter />
+    <!-- Aula 12: um único container de toasts para a aplicação inteira. -->
+    <ToastContainer />
   </div>
 </template>
 
@@ -15,4 +17,5 @@
 import TheNavbar from './components/layout/TheNavbar.vue'
 import TheSidebar from './components/layout/TheSidebar.vue'
 import TheFooter from './components/layout/TheFooter.vue'
+import ToastContainer from './components/ToastContainer.vue'
 </script>

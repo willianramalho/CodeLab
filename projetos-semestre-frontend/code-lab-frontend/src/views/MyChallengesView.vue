@@ -1,47 +1,40 @@
 <script setup>
-import { onMounted, ref } from 'vue'
+import { ref } from 'vue'
 import { getMyChallenges, deleteChallenge } from '../services/challengeService'
+import { useAsyncData } from '../composables/useAsyncData'
+import { useToast } from '../composables/useToast'
 import ChallengeCard from '../components/ChallengeCard.vue'
 import BaseModal from '../components/base/BaseModal.vue'
 import BaseButton from '../components/base/BaseButton.vue'
 
-const challenges = ref([])
-const loading = ref(true)
-const error = ref('')
+// Aula 12: a leitura (carregando/erro/lista) vem do useAsyncData.
+const { data: challenges, error, isLoading } = useAsyncData(() => getMyChallenges(), { initialData: [] })
+
+const toast = useToast()
 
 const modalOpen = ref(false)
 const challengeToDelete = ref(null)
 const busy = ref(false)
-const deleteError = ref('')
-
-onMounted(async () => {
-  try {
-    const response = await getMyChallenges()
-    challenges.value = response.data
-  } catch (err) {
-    error.value = err.message || 'Não foi possível carregar seus desafios.'
-  } finally {
-    loading.value = false
-  }
-})
 
 function askDelete(challenge) {
   challengeToDelete.value = challenge
-  deleteError.value = ''
   modalOpen.value = true
 }
 
+// Aula 12: a exclusão é uma AÇÃO. Se falhar, quem avisa é o interceptor
+// (toast na frente do modal, que continua aberto para tentar de novo); por isso
+// não há mais mensagem de erro dentro do modal, que duplicaria o aviso.
 async function confirmDelete() {
   busy.value = true
-  deleteError.value = ''
 
   try {
     await deleteChallenge(challengeToDelete.value.id)
     // Remoção local: o item some sem recarregar nem refazer a consulta.
     challenges.value = challenges.value.filter((c) => c.id !== challengeToDelete.value.id)
     modalOpen.value = false
-  } catch (err) {
-    deleteError.value = err.message || 'Não foi possível excluir o desafio.'
+    toast.success('Desafio excluído.')
+  } catch {
+    // O toast de erro já foi mostrado pelo interceptor (services/api.js).
   } finally {
     busy.value = false
   }
@@ -52,7 +45,7 @@ async function confirmDelete() {
   <div class="container py-4">
     <h1 class="h3 mb-4">Meus Itens</h1>
 
-    <p v-if="loading" class="text-muted">Carregando...</p>
+    <p v-if="isLoading" class="text-muted">Carregando...</p>
     <div v-else-if="error" class="alert alert-danger" role="alert">{{ error }}</div>
 
     <p v-else-if="challenges.length === 0" class="text-muted">
@@ -78,7 +71,6 @@ async function confirmDelete() {
       <p class="mb-0">
         Tem certeza que deseja excluir <strong>{{ challengeToDelete?.title }}</strong>? Essa ação não pode ser desfeita.
       </p>
-      <div v-if="deleteError" class="alert alert-danger py-2 mt-3 mb-0" role="alert">{{ deleteError }}</div>
       <template #footer>
         <button type="button" class="btn btn-outline-secondary" :disabled="busy" @click="modalOpen = false">Cancelar</button>
         <BaseButton type="button" variant="danger" :loading="busy" @click="confirmDelete">Excluir</BaseButton>

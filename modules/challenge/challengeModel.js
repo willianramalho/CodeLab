@@ -13,7 +13,13 @@ const Challenge = sequelize.define('Challenge',
         // Guarda só o nome do arquivo em disco, igual a profilePicture em User.
         sourceCode:  { type: DataTypes.STRING, allowNull: false },
         // Aula 08: incrementada a cada GET /challenges/:id.
-        viewsCount:  { type: DataTypes.INTEGER, allowNull: false, defaultValue: 0 }
+        viewsCount:  { type: DataTypes.INTEGER, allowNull: false, defaultValue: 0 },
+        // Aula 10: contadores GUARDADOS (denormalizados) para o card não precisar
+        // de COUNT(*) a cada linha do feed. Só são alterados dentro de transação,
+        // junto com a linha de likes/comments correspondente (ver modules/like e
+        // modules/comment), para nunca ficarem diferentes da contagem real.
+        likesCount:    { type: DataTypes.INTEGER, allowNull: false, defaultValue: 0 },
+        commentsCount: { type: DataTypes.INTEGER, allowNull: false, defaultValue: 0 }
     },
     {
         timestamps: true,

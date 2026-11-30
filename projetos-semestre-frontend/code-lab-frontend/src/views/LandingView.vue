@@ -1,17 +1,16 @@
 <script setup>
-import { ref, onMounted } from 'vue'
+import { computed } from 'vue'
 import { getApiStatus } from '../services/systemService'
+import { useAsyncData } from '../composables/useAsyncData'
 
-const apiStatus = ref('verificando...')
+// Aula 12: também é uma leitura ao montar → useAsyncData. A falha aparece na
+// própria tela ("offline"), sem toast e sem erro vermelho no Console.
+const { data, error, isLoading } = useAsyncData(() => getApiStatus())
 
-onMounted(async () => {
-  try {
-    const response = await getApiStatus()
-    apiStatus.value = response.data.status // "online"
-  } catch (error) {
-    apiStatus.value = 'offline'
-    console.error('Erro ao consultar a API:', error.message)
-  }
+const apiStatus = computed(() => {
+  if (isLoading.value) return 'verificando...'
+  if (error.value) return 'offline'
+  return data.value?.status // "online"
 })
 </script>
 

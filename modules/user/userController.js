@@ -1,6 +1,7 @@
 const userService = require('./userService');
 const challengeService = require('../challenge/challengeService');
 const { success } = require('../../middlewares/apiResponse');
+const { parsePagination } = require('../../utils/pagination');
 
 exports.register = async (req, res) => {
     const { username, email, password, fullName } = req.body;
@@ -44,8 +45,8 @@ exports.updateProfile = async (req, res) => {
 };
 
 exports.getFeed = async (req, res) => {
-    const page = Math.max(parseInt(req.query.page, 10) || 1, 1);
-    const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 10, 1), 50);
+    // Aula 12: padrão e teto em config/constants.js (PAGINATION), via utils/pagination.js.
+    const { page, limit } = parsePagination(req.query);
 
     const feed = await challengeService.getFeed(page, limit);
 

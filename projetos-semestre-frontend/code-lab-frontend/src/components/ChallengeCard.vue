@@ -1,5 +1,6 @@
 <script setup>
 import { computed } from 'vue'
+import { formatCount } from '../utils/format'
 
 const props = defineProps({
   challenge: { type: Object, required: true },
@@ -37,8 +38,22 @@ const authorUsername = computed(() => props.challenge.author?.username)
         </template>
         {{ createdAt }}
       </p>
-      <p class="small mb-0 text-muted">
-        <i class="bi bi-eye"></i> {{ challenge.viewsCount }}
+      <!-- likesCount/commentsCount podem não vir (resposta antiga ou cache);
+           formatCount transforma undefined em 0 em vez de mostrar "undefined".
+           title + texto oculto dão nome aos números para quem usa leitor de tela. -->
+      <p class="small mb-0 text-muted challenge-stats">
+        <span title="Visualizações">
+          <i class="bi bi-eye" aria-hidden="true"></i> {{ challenge.viewsCount }}
+          <span class="visually-hidden">visualizações</span>
+        </span>
+        <span title="Curtidas">
+          <i class="bi bi-heart" aria-hidden="true"></i> {{ formatCount(challenge.likesCount) }}
+          <span class="visually-hidden">curtidas</span>
+        </span>
+        <span title="Comentários">
+          <i class="bi bi-chat" aria-hidden="true"></i> {{ formatCount(challenge.commentsCount) }}
+          <span class="visually-hidden">comentários</span>
+        </span>
       </p>
       <div v-if="$slots.actions" class="d-flex gap-2 mt-3">
         <slot name="actions" />

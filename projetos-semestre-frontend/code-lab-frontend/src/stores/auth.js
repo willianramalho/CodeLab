@@ -1,9 +1,11 @@
 import { defineStore } from 'pinia'
 import { login as loginRequest, logout as logoutRequest } from '../services/authService'
+import { STORAGE_KEYS } from '../config/constants'
 
-// Estas chaves precisam bater exatamente com as lidas em services/api.js.
-export const TOKEN_KEY = 'auth_token'
-export const USER_KEY = 'auth_user'
+// Aula 12: as chaves vêm de config/constants.js, as MESMAS que services/api.js lê.
+// Antes eram duas strings repetidas à mão nos dois arquivos.
+const TOKEN_KEY = STORAGE_KEYS.TOKEN
+const USER_KEY = STORAGE_KEYS.USER
 
 export const useAuthStore = defineStore('auth', {
   state: () => ({
@@ -26,6 +28,10 @@ export const useAuthStore = defineStore('auth', {
     async logout() {
       try {
         await logoutRequest()
+      } catch {
+        // Aula 12: sem rede (ou com a API fora), sair continua funcionando: a
+        // sessão é local e é limpa abaixo. Sem este catch, o erro subia e a
+        // Navbar não chegava a levar ao login.
       } finally {
         this.clearSession()
       }

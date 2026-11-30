@@ -16,9 +16,22 @@
  *   (API fora do ar, ou sem conexão) — não existe error.response.data para
  *   ler, por isso a mensagem é genérica.
  * - else: erro raro, na própria montagem da requisição (configuração inválida).
+ *
+ * Aula 12 — QUEM avisa o usuário (notifyIfNeeded, abaixo):
+ * - AÇÃO que falha (POST/PUT/DELETE: curtir, seguir, excluir) vira toast aqui,
+ *   num lugar só, salvo se a chamada pediu `silent: true`;
+ * - LEITURA que falha (GET) é da TELA: ela mostra o erro no próprio lugar do
+ *   conteúdo (useAsyncData/usePaginatedList), com contexto;
+ * - FORMULÁRIO que falha (login, cadastro, edição de perfil, envio/edição de
+ *   desafio, comentário) usa `silent: true` e mostra o erro dentro do form;
+ * - 401 leva ao login (sessão expirada/inválida), sem toast.
+ * "Toast para todo erro" duplicaria avisos (form + toast) e tiraria o erro de
+ * leitura do lugar onde ele faz sentido.
  */
 
 import axios from 'axios'
+import { MESSAGES, STORAGE_KEYS } from '../config/constants'
+import { useToast } from '../composables/useToast'
 
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL,
@@ -35,52 +48,62 @@ const api = axios.create({
  * arquivo não pode importar a store de volta.
  */
 api.interceptors.request.use((config) => {
-  const token = localStorage.getItem('auth_token')
+  const token = localStorage.getItem(STORAGE_KEYS.TOKEN)
   if (token) {
     config.headers.Authorization = `Bearer ${token}`
   }
   return config
 })
 
+/**
+ * Decide se um erro já normalizado vira toast. `config` é a configuração da
+ * chamada: o Axios a devolve em error.config, inclusive opções nossas como
+ * `silent` (ex.: api.post(url, dados, { silent: true })).
+ */
+function notifyIfNeeded(config, normalizedError) {
+  if (config?.silent) return // formulário: o erro aparece no próprio form
+  if (normalizedError.status === 401) return // tratado abaixo: vai para o login
+  if ((config?.method || 'get').toLowerCase() === 'get') return // leitura: é da tela
+
+  useToast().error(normalizedError.message)
+}
+
 api.interceptors.response.use(
   (response) => response.data,
   (error) => {
+    let normalizedError
+
     if (error.response) {
       // A API respondeu, mas com um status de erro (4xx ou 5xx)
-      const apiError = error.response.data
+      const apiError = error.response.data || {}
 
       if (error.response.status === 401) {
         // Sessão expirada/inválida: limpa a sessão e força o logout.
         // Usa window.location (em vez de importar o router aqui) pelo mesmo
         // motivo do token acima: importar o router importaria a store, que
         // importa o authService, que importa este próprio arquivo de volta.
-        localStorage.removeItem('auth_token')
-        localStorage.removeItem('auth_user')
+        localStorage.removeItem(STORAGE_KEYS.TOKEN)
+        localStorage.removeItem(STORAGE_KEYS.USER)
         if (window.location.pathname !== '/login') {
           window.location.href = '/login'
         }
       }
 
-      return Promise.reject({
-        message: apiError.message || 'Ocorreu um erro na requisição.',
+      normalizedError = {
+        message: apiError.message || MESSAGES.REQUEST_ERROR,
         errors: apiError.errors || [],
         status: error.response.status,
-      })
+      }
     } else if (error.request) {
       // A requisição foi enviada, mas nenhuma resposta chegou (API fora do ar, sem rede)
-      return Promise.reject({
-        message: 'Não foi possível se conectar ao servidor. Verifique sua conexão ou tente novamente mais tarde.',
-        errors: [],
-        status: null,
-      })
+      normalizedError = { message: MESSAGES.NETWORK_ERROR, errors: [], status: null }
     } else {
       // Erro ao montar a própria requisição (configuração inválida, por exemplo)
-      return Promise.reject({
-        message: 'Erro inesperado ao preparar a requisição.',
-        errors: [],
-        status: null,
-      })
+      normalizedError = { message: MESSAGES.SETUP_ERROR, errors: [], status: null }
     }
+
+    notifyIfNeeded(error.config, normalizedError)
+    return Promise.reject(normalizedError)
   }
 )
 
