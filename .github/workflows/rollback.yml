@@ -33,6 +33,7 @@ jobs:
       name: production
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
       TAG: ${{ inputs.tag }}
     steps:
       - name: Validar formato da tag
