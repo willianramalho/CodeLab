@@ -1,0 +1,148 @@
+# Entrega Contínua (PGC seções 6, 9 e 14), versão do CodeLab.
+#
+#   merge na main
+#     └─ preparar ........ calcula a versão SemVer e gera as notas
+#         └─ build ....... build do frontend UMA vez (só se houver release)
+#             ├─ staging ... valida o pacote (smoke test)
+#             │    └─ producao ... AGUARDA APROVAÇÃO (Environment "production")
+#                                  cria tag vX.Y.Z + Release com notas e pacote (baseline)
+#
+# Sem hospedagem definida para o CodeLab (PGC 3.2): o pacote é publicado como
+# asset da Release. O rollback (rollback.yml) marca uma Release anterior como a
+# versão oficial, com o mesmo gate de aprovação.
+
+name: CD
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'docs/**'
+      - '**.md'
+  workflow_dispatch:
+
+# Nunca dois deploys ao mesmo tempo: o segundo espera o primeiro terminar.
+concurrency:
+  group: cd-main
+  cancel-in-progress: false
+
+permissions:
+  contents: write # criar tags e Releases
+
+env:
+  NODE_VERSION: '22'
+  FRONT_DIR: projetos-semestre-frontend/code-lab-frontend
+
+jobs:
+  preparar:
+    name: Versão e notas
+    runs-on: ubuntu-latest
+    outputs:
+      versao: ${{ steps.versao.outputs.versao }}
+      release: ${{ steps.versao.outputs.release }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # histórico e tags: necessários para achar a última tag
+
+      - name: Calcular próxima versão (Conventional Commits)
+        id: versao
+        env:
+          NOTAS_ARQUIVO: notas-release.md
+        run: node scripts/proxima-versao.mjs
+
+      - name: Guardar notas de release
+        if: steps.versao.outputs.release == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: notas-release
+          path: notas-release.md
+          retention-days: 30
+
+  build:
+    name: Build (uma vez para staging e produção)
+    needs: preparar
+    if: needs.preparar.outputs.release == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: ${{ env.FRONT_DIR }}/package-lock.json
+
+      - name: Build do frontend
+        working-directory: ${{ env.FRONT_DIR }}
+        env:
+          VITE_APP_VERSION: v${{ needs.preparar.outputs.versao }}
+        run: |
+          npm ci
+          npm run build
+
+      - name: Empacotar dist
+        run: tar -czf web-dist.tar.gz -C ${{ env.FRONT_DIR }}/dist .
+
+      - name: Guardar pacote (o MESMO vai para staging e produção)
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-dist
+          path: web-dist.tar.gz
+          retention-days: 30
+
+  staging:
+    name: Staging
+    needs: [preparar, build]
+    runs-on: ubuntu-latest
+    environment:
+      name: staging
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: web-dist
+
+      - name: Smoke test do pacote
+        run: |
+          tar -tzf web-dist.tar.gz | grep -qx './index.html' \
+            || { echo "::error::Pacote sem index.html"; exit 1; }
+          echo "Pacote v${{ needs.preparar.outputs.versao }} validado em staging."
+
+  producao:
+    name: Produção (aprovação obrigatória)
+    needs: [preparar, staging]
+    runs-on: ubuntu-latest
+    # O Environment "production" tem Required reviewers: o job fica em
+    # "Waiting for review" até a aprovação (PGC 6.1, gate de release).
+    environment:
+      name: production
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      TAG: v${{ needs.preparar.outputs.versao }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: web-dist
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: notas-release
+
+      - name: Criar baseline — tag e Release com notas e pacote (PGC 9)
+        run: |
+          # Uma re-execução não recria a tag que já existe.
+          if git rev-parse "$TAG" >/dev/null 2>&1; then
+            echo "::notice::Tag $TAG já existe — nada a fazer."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$TAG" -m "Release $TAG" "$GITHUB_SHA"
+          git push origin "$TAG"
+          gh release create "$TAG" --title "$TAG" --notes-file notas-release.md \
+            --verify-tag --latest web-dist.tar.gz
+          echo "Baseline $TAG criada."

@@ -1,0 +1,40 @@
+# Integração Contínua (PGC seção 5), versão inicial do CodeLab.
+#
+# Roda em todo Pull Request para a main: instala as dependências pelo lockfile
+# e executa a suíte de testes automatizados (npm test).
+#
+# Pendente no PGC 5.1: lint (ESLint) e análise de dependências (SCA).
+
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+# Um PR novo cancela a execução anterior do mesmo PR.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  api:
+    name: Testes da API
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Instalar dependências (exatamente as do lockfile)
+        run: npm ci
+
+      - name: Testes automatizados
+        run: npm test

@@ -1,0 +1,60 @@
+# Rollback para uma versão anterior (PGC 6.4).
+#
+# Aba Actions -> "Rollback" -> Run workflow -> informe a tag (ex.: v1.0.0).
+# Confere que a Release e o pacote existem e marca essa Release como a versão
+# oficial (selo Latest). Passa pelo MESMO gate de aprovação do Environment "production".
+#
+# Diferente do `git revert`, o código da main não muda: só a versão oficial muda.
+# Depois, corrija a main com um fix ou um revert e abra uma Issue de incidente.
+
+name: Rollback
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag da versão para a qual voltar (ex.: v1.0.0)'
+        required: true
+        type: string
+
+# Compartilha a fila com o CD: nunca roda junto com um deploy.
+concurrency:
+  group: cd-main
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  rollback:
+    name: Rollback para ${{ inputs.tag }}
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      TAG: ${{ inputs.tag }}
+    steps:
+      - name: Validar formato da tag
+        run: |
+          echo "$TAG" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+$' || {
+            echo "::error::Tag inválida: use o formato vX.Y.Z"; exit 1; }
+
+      - name: Conferir que a Release e o pacote existem
+        run: |
+          gh release view "$TAG" >/dev/null || { echo "::error::Release $TAG não existe"; exit 1; }
+          gh release download "$TAG" --pattern web-dist.tar.gz --dir pacote
+          tar -tzf pacote/web-dist.tar.gz | grep -qx './index.html' \
+            || { echo "::error::Pacote de $TAG sem index.html"; exit 1; }
+
+      - name: Marcar $TAG como versão oficial (selo Latest)
+        run: gh release edit "$TAG" --latest
+
+      - name: Registrar no resumo da execução (auditoria, PGC 10.3)
+        run: |
+          {
+            echo "## Rollback executado"
+            echo "- Versão oficial agora: **$TAG**"
+            echo "- Solicitado e aprovado por: @$GITHUB_ACTOR"
+            echo "- Lembrete: abra uma Issue de incidente e corrija a main."
+          } >> "$GITHUB_STEP_SUMMARY"
