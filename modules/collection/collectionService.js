@@ -24,7 +24,8 @@ function serializeCollection(collection) {
         isPublic: collection.isPublic,
         challengesCount: collection.challengesCount,
         userId: collection.userId,
-        createdAt: collection.createdAt
+        createdAt: collection.createdAt,
+        updatedAt: collection.updatedAt
     };
 }
 
