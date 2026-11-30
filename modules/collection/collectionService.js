@@ -4,6 +4,8 @@ const CollectionChallenge = require('./collectionChallengeModel');
 const Challenge = require('../challenge/challengeModel');
 const User = require('../user/userModel');
 const { AUTHOR_ATTRIBUTES, serializeChallenge } = require('../challenge/challengeService');
+const { COLLECTION } = require('../../config/constants');
+const { decidirAdicao } = require('./collectionRules');
 
 // Da mais nova para a mais antiga. O id desempata: createdAt tem precisão de
 // SEGUNDOS no MySQL, e duas coleções criadas no mesmo segundo teriam datas
@@ -114,6 +116,20 @@ async function addToCollection(collectionId, challengeId, userId) {
         const challenge = await Challenge.findByPk(challengeId, { transaction: t, attributes: ['id'] });
         if (!challenge) {
             throw httpError('Desafio não encontrado.', 404);
+        }
+
+        // Regra da Issue #4 (teto por coleção), antes de gravar a junção. Repetir um
+        // desafio que já está na coleção é 'ignorar'; coleção cheia recusa o novo.
+        const jaExiste = Boolean(await CollectionChallenge.findOne({
+            where: { collectionId, challengeId },
+            transaction: t
+        }));
+        const decisao = decidirAdicao({ jaExiste, challengesCount: collection.challengesCount });
+        if (decisao === 'recusar') {
+            throw httpError(`Esta coleção já tem o máximo de ${COLLECTION.MAX_CHALLENGES} desafios.`, 400);
+        }
+        if (decisao === 'ignorar') {
+            return { added: false, challengesCount: collection.challengesCount };
         }
 
         // Duas escritas, uma transação: a linha da junção e o contador. O
