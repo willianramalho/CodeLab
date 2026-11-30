@@ -15,11 +15,14 @@ const validate = (req, res, next) => {
     throw error;
 };
 
+// Aula 10: nas cadeias abaixo o .trim() vem PRIMEIRO. A cadeia roda na ordem em
+// que foi escrita; com o trim no fim, "   " passava em notEmpty()/isLength() (tem
+// espaços suficientes) e só depois virava "" e era gravado vazio.
 exports.registerValidator = [
     body('username')
+        .trim()
         .isLength({ min: VALIDATION.USERNAME_MIN, max: VALIDATION.USERNAME_MAX })
-        .withMessage(`O nome de usuário deve ter entre ${VALIDATION.USERNAME_MIN} e ${VALIDATION.USERNAME_MAX} caracteres.`)
-        .trim(),
+        .withMessage(`O nome de usuário deve ter entre ${VALIDATION.USERNAME_MIN} e ${VALIDATION.USERNAME_MAX} caracteres.`),
     body('email')
         .isEmail()
         .withMessage('Por favor, insira um e-mail válido.')
@@ -35,9 +38,9 @@ exports.registerValidator = [
             return true;
         }),
     body('fullName')
+        .trim()
         .notEmpty()
-        .withMessage('O nome completo é obrigatório.')
-        .trim(),
+        .withMessage('O nome completo é obrigatório.'),
     validate
 ];
 
@@ -54,13 +57,13 @@ exports.loginValidator = [
 
 exports.profileUpdateValidator = [
     body('fullName')
+        .trim()
         .notEmpty()
-        .withMessage('O nome completo é obrigatório.')
-        .trim(),
+        .withMessage('O nome completo é obrigatório.'),
     body('bio')
         .optional({ checkFalsy: true })
+        .trim()
         .isLength({ max: VALIDATION.BIO_MAX })
-        .withMessage(`A bio deve ter no máximo ${VALIDATION.BIO_MAX} caracteres.`)
-        .trim(),
+        .withMessage(`A bio deve ter no máximo ${VALIDATION.BIO_MAX} caracteres.`),
     validate
 ];

@@ -1,4 +1,5 @@
 import api from './api'
+import { PAGE_SIZE } from '../config/constants'
 
 /**
  * Envia um novo Desafio (título, descrição opcional e o arquivo de
@@ -13,6 +14,7 @@ export function createChallenge(formData, onUploadProgress) {
   return api.post('/challenges', formData, {
     headers: { 'Content-Type': 'multipart/form-data' },
     onUploadProgress,
+    silent: true, // Aula 12: formulário; o erro aparece no próprio form
   })
 }
 
@@ -22,7 +24,7 @@ export function getChallengeById(id) {
 }
 
 /** Uma página do feed (protegido). Resposta: { items, page, limit, hasMore }. */
-export function getFeed({ page = 1, limit = 9 } = {}) {
+export function getFeed({ page = 1, limit = PAGE_SIZE } = {}) {
   return api.get('/feed', { params: { page, limit } })
 }
 
@@ -40,6 +42,7 @@ export function getChallengeForEdit(id) {
 export function updateChallenge(id, formData) {
   return api.put(`/challenges/${id}`, formData, {
     headers: { 'Content-Type': 'multipart/form-data' },
+    silent: true, // Aula 12: formulário; o erro aparece no próprio form
   })
 }
 

@@ -165,3 +165,302 @@ a:hover {
 .avatar-menu-list .dropdown-item:hover {
   background-color: #f8f9fa;
 }
+
+/* Atividade 10: linha de estatísticas do card (visualizações, curtidas e
+   comentários). flex + gap em vez de espaços/"·" soltos no texto, e wrap para
+   não estourar o card em colunas estreitas. */
+.challenge-stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+}
+
+/* Atividade 10: botão de curtir. Reaproveita o .btn do Bootstrap (foco,
+   tamanho, transição) e só troca as variáveis de cor, para seguir o tema.
+   O botão NÃO usa o atributo `disabled` enquanto a requisição roda (isso
+   tiraria o foco do teclado); o estado ocupado é só aria-busy + este estilo. */
+.like-button-wrap {
+  display: inline-block;
+}
+
+.like-button {
+  --bs-btn-color: #495057;
+  --bs-btn-bg: #fff;
+  --bs-btn-border-color: #ced4da;
+  --bs-btn-hover-color: #212529;
+  --bs-btn-hover-bg: #f8f9fa;
+  --bs-btn-hover-border-color: var(--brand-color);
+  --bs-btn-active-color: #212529;
+  --bs-btn-active-bg: #f1f3f5;
+  --bs-btn-active-border-color: var(--brand-color);
+  --bs-btn-focus-shadow-rgb: 25, 135, 84;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.like-button.is-liked {
+  --bs-btn-bg: #fff5f5;
+  --bs-btn-border-color: #f1aeb5;
+  --bs-btn-hover-bg: #ffe9ec;
+  --bs-btn-active-bg: #ffe0e4;
+}
+
+.like-button .bi-heart-fill {
+  color: #dc3545;
+}
+
+.like-button[aria-busy='true'] {
+  cursor: progress;
+  opacity: 0.85;
+}
+
+/* Mensagem de erro curta embaixo do botão; max-width evita que um erro longo
+   (ex.: falha de rede) empurre os outros botões da linha. */
+.like-button-error {
+  max-width: 16rem;
+  overflow-wrap: anywhere;
+}
+
+/* Atividade 10: seção de comentários da tela de detalhe. */
+.comment-section {
+  max-width: 720px;
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid #dee2e6;
+}
+
+.comment-item {
+  display: flex;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.comment-avatar {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  object-fit: cover;
+  border: 1px solid #dee2e6;
+}
+
+/* min-width: 0 deixa o balão encolher dentro do flex; sem isso, uma palavra
+   gigante sem espaços alargaria a linha em vez de quebrar. */
+.comment-bubble {
+  flex: 1;
+  min-width: 0;
+  padding: 0.5rem 0.75rem;
+  background-color: #f8f9fa;
+  border: 1px solid #e9ecef;
+  border-radius: 0.5rem;
+}
+
+.comment-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.5rem;
+  font-size: 0.85rem;
+}
+
+.comment-meta a {
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* pre-line preserva as quebras de linha digitadas (Enter) e ainda quebra o
+   texto normalmente; overflow-wrap: anywhere quebra palavras/URLs enormes. */
+.comment-text {
+  margin: 0.25rem 0 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.comment-counter {
+  font-size: 0.85rem;
+  color: #6c757d;
+}
+
+.comment-counter.is-over {
+  color: #dc3545;
+  font-weight: 600;
+}
+
+/* Atividade 11: botão de seguir. Mesmo critério do .like-button: sem `disabled`
+   enquanto a requisição roda (o foco do teclado fica), só aria-busy + estilo.
+   min-width fixa a largura para "Seguir" ↔ "Seguindo" não fazer a linha pular. */
+.follow-button-wrap {
+  display: inline-block;
+  text-align: right;
+}
+
+.follow-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 8.5rem;
+}
+
+.follow-button[aria-busy='true'] {
+  cursor: progress;
+  opacity: 0.85;
+}
+
+.follow-button-error {
+  max-width: 16rem;
+  overflow-wrap: anywhere;
+}
+
+/* Atividade 11: números "seguidores"/"seguindo" do perfil viram links. */
+.profile-stat-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.profile-stat-link:hover,
+.profile-stat-link:focus-visible {
+  color: var(--brand-color);
+  text-decoration: underline;
+}
+
+.profile-stat-link strong {
+  color: #212529;
+}
+
+/* Atividade 11: abas Seguidores | Seguindo e lista de pessoas. */
+.follow-tabs {
+  max-width: 640px;
+}
+
+.follow-list {
+  max-width: 640px;
+}
+
+.follow-list-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+.follow-list-item:hover .follow-list-name {
+  color: var(--brand-color);
+  text-decoration: underline;
+}
+
+.follow-list-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+/* Nomes longos não estouram a linha (inclusive em telas estreitas). */
+.follow-list-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* ===== Atividade 12: toasts (ToastContainer.vue) ===== */
+/* z-index 1100: acima do .modal-overlay (1050) e do menu do avatar (1040),
+   para que o erro de uma exclusão apareça NA FRENTE do modal de confirmação.
+   top: logo abaixo da Navbar, para não cobrir o menu do avatar. */
+.toast-stack {
+  position: fixed;
+  top: 4.75rem;
+  right: 1rem;
+  z-index: 1100;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  width: min(360px, calc(100vw - 2rem));
+  pointer-events: none;
+}
+
+.app-toast {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding: 0.75rem 0.85rem;
+  border-radius: 0.5rem;
+  color: #fff;
+  box-shadow: 0 0.5rem 1.25rem rgba(0, 0, 0, 0.25);
+  pointer-events: auto;
+  animation: app-toast-in 0.18s ease-out;
+}
+
+.app-toast-success {
+  background-color: var(--brand-color-dark);
+}
+
+.app-toast-error {
+  background-color: #b02a37;
+}
+
+.app-toast-icon {
+  font-size: 1.1rem;
+  line-height: 1.3;
+}
+
+.app-toast-message {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.app-toast-close {
+  flex-shrink: 0;
+  margin-top: 0.15rem;
+}
+
+@keyframes app-toast-in {
+  from { opacity: 0; transform: translateY(-0.5rem); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-toast { animation: none; }
+}
+
+/* Atividade 15: painel de administração. A "miniatura" do desafio nas listas do
+   painel é a extensão do arquivo de código num quadrado (Grupo B: sem imagem),
+   como o topo do card do Feed (.challenge-card-cover). */
+.admin-thumb {
+  flex-shrink: 0;
+  width: 56px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.375rem;
+  font-family: 'Courier New', Courier, monospace;
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: #fff;
+  background-color: var(--brand-color);
+  text-decoration: none;
+}
+
+.admin-thumb:hover,
+.admin-thumb:focus {
+  color: #fff;
+  background-color: var(--brand-color-dark);
+}
+
+.admin-row-title {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.admin-row-title:hover,
+.admin-row-title:focus {
+  text-decoration: underline;
+}
+
+.admin-search {
+  max-width: 420px;
+}

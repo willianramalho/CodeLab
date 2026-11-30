@@ -15,6 +15,34 @@ dist-ssr
 # Notas/instruções geradas pela IA (não são entregáveis pedidos pelos enunciados)
 01 - Docs/roteiro-relatorio-aulas-03-04-05.md
 01 - Docs/**/LEIA-ME.md
+01 - Docs/atividade10/prompt-*.md
+01 - Docs/atividade10/Enunciado*.pdf
+entrega-atividade10/gerar-zips.sh
+01 - Docs/atividade10/unique.sql
+01 - Docs/atividade10/curls-saida.txt
+01 - Docs/atividade11/prompt-*.md
+01 - Docs/atividade11/Enunciado*.pdf
+entrega-atividade11/gerar-zips.sh
+01 - Docs/atividade11/unique.sql
+01 - Docs/atividade11/curls-saida.txt
+01 - Docs/atividade12/prompt-*.md
+01 - Docs/atividade12/Enunciado*.pdf
+entrega-atividade12/gerar-zips.sh
+01 - Docs/atividade12/curls-saida.txt
+01 - Docs/atividade13/prompt-*.md
+01 - Docs/atividade13/Enunciado*.pdf
+entrega-atividade13/gerar-zips.sh
+entrega-atividade13/curls-atividade13.sh
+entrega-atividade13/*.sh
+01 - Docs/atividade13/curls-saida.txt
+01 - Docs/atividade14/prompt-*.md
+01 - Docs/atividade14/Enunciado*.pdf
+01 - Docs/atividade14/curls-saida.txt
+entrega-atividade14/*.sh
+01 - Docs/atividade15/prompt-*.md
+01 - Docs/atividade15/Enunciado*.pdf
+01 - Docs/atividade15/curls-saida.txt
+entrega-atividade15/*.sh
 
 # Editor diretorios e arquivos
 .vscode/*

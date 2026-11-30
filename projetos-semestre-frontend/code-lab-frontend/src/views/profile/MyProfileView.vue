@@ -6,10 +6,10 @@ import { useAuthStore } from '../../stores/auth'
 import FormCard from '../../components/base/FormCard.vue'
 import BaseInput from '../../components/base/BaseInput.vue'
 import BaseButton from '../../components/base/BaseButton.vue'
+import { LIMITS } from '../../config/constants'
 
-// Mesmo limite de config/constants.js (BIO_MAX) no back-end — cópia
-// otimista só para dar feedback instantâneo, quem decide de verdade é a API.
-const BIO_MAX = 255
+// Aula 12: o limite da bio vem de config/constants.js (LIMITS.BIO_MAX), o mesmo
+// valor de VALIDATION.BIO_MAX da API — só para dar feedback instantâneo.
 
 const authStore = useAuthStore()
 
@@ -22,6 +22,10 @@ const errors = reactive({
   fullName: '',
   bio: '',
 })
+
+// Aula 11: username e contadores, para os números "seguidores"/"seguindo"
+// virarem links para as listas (aqui é o próprio perfil: sem botão de seguir).
+const stats = ref(null)
 
 const currentPhotoUrl = ref('')
 const previewUrl = ref('')
@@ -38,6 +42,12 @@ onMounted(async () => {
     form.fullName = response.data.fullName || ''
     form.bio = response.data.bio || ''
     currentPhotoUrl.value = getProfilePhotoUrl(response.data.profilePicture)
+    stats.value = {
+      username: response.data.username,
+      challengesCount: response.data.challengesCount,
+      followersCount: response.data.followersCount,
+      followingCount: response.data.followingCount,
+    }
     if (authStore.user && authStore.user.profilePicture !== response.data.profilePicture) {
       authStore.setSession(authStore.token, { ...authStore.user, profilePicture: response.data.profilePicture })
     }
@@ -68,8 +78,8 @@ function validate() {
     errors.fullName = 'O nome completo é obrigatório.'
   }
 
-  if (form.bio.length > BIO_MAX) {
-    errors.bio = `A bio deve ter no máximo ${BIO_MAX} caracteres.`
+  if (form.bio.length > LIMITS.BIO_MAX) {
+    errors.bio = `A bio deve ter no máximo ${LIMITS.BIO_MAX} caracteres.`
   }
 
   return !errors.fullName && !errors.bio
@@ -125,6 +135,17 @@ async function handleSubmit() {
                 height="120"
                 style="object-fit: cover"
               />
+              <p v-if="stats" class="small text-muted mt-2 mb-0">
+                {{ stats.challengesCount }} desafios ·
+                <router-link
+                  :to="{ name: 'profile-followers', params: { username: stats.username } }"
+                  class="profile-stat-link"
+                ><strong>{{ stats.followersCount }}</strong> seguidores</router-link> ·
+                <router-link
+                  :to="{ name: 'profile-following', params: { username: stats.username } }"
+                  class="profile-stat-link"
+                ><strong>{{ stats.followingCount }}</strong> seguindo</router-link>
+              </p>
               <div class="mt-2">
                 <label for="photo" class="form-label d-block">Trocar foto</label>
                 <input

@@ -1,35 +1,14 @@
 <script setup>
-import { onMounted, ref } from 'vue'
 import { getFeed } from '../services/challengeService'
+import { usePaginatedList } from '../composables/usePaginatedList'
 import ChallengeCard from '../components/ChallengeCard.vue'
 import BaseButton from '../components/base/BaseButton.vue'
 
-const PAGE_SIZE = 9
-
-const items = ref([])
-const page = ref(0)
-const hasMore = ref(true)
-const loading = ref(false)
-const error = ref('')
-
-async function loadMore() {
-  if (loading.value) return
-  loading.value = true
-  error.value = ''
-
-  try {
-    const response = await getFeed({ page: page.value + 1, limit: PAGE_SIZE })
-    items.value.push(...response.data.items)
-    page.value = response.data.page
-    hasMore.value = response.data.hasMore
-  } catch (err) {
-    error.value = err.message || 'Não foi possível carregar o feed.'
-  } finally {
-    loading.value = false
-  }
-}
-
-onMounted(loadMore)
+// Aula 12: page/hasMore/carregando/erro moram no usePaginatedList; o tamanho de
+// página vem de PAGE_SIZE (config/constants.js), não mais de um número solto aqui.
+const { items, hasMore, isLoading, error, loadMore } = usePaginatedList(
+  ({ page, limit }) => getFeed({ page, limit }),
+)
 </script>
 
 <template>
@@ -38,7 +17,7 @@ onMounted(loadMore)
 
     <div v-if="error" class="alert alert-danger" role="alert">{{ error }}</div>
 
-    <p v-if="!loading && !error && items.length === 0" class="text-muted">
+    <p v-if="!isLoading && !error && items.length === 0" class="text-muted">
       Nenhum desafio enviado ainda.
     </p>
 
@@ -47,10 +26,10 @@ onMounted(loadMore)
     </div>
 
     <div class="text-center mt-4">
-      <BaseButton v-if="hasMore && items.length > 0" :loading="loading" @click="loadMore">
+      <BaseButton v-if="hasMore && items.length > 0" :loading="isLoading" @click="loadMore">
         Carregar mais
       </BaseButton>
-      <BaseButton v-else-if="error && items.length === 0" :loading="loading" @click="loadMore">
+      <BaseButton v-else-if="error && items.length === 0" :loading="isLoading" @click="loadMore">
         Tentar novamente
       </BaseButton>
     </div>
